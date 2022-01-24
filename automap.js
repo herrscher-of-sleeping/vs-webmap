@@ -21,8 +21,9 @@ var icons = {
   'Landmarks':{
                 'Player':'icons/waypoints/home.svg',
                   'Misc':'icons/waypoints/star1.svg',
-                'Server':'icons/aurafury/server.png'
-  }
+                'Server':'icons/aurafury/server.png',
+  },
+  'Explored Chunks':'icons/default/square.svg'
 }
 
 // Icons color references table by icon type
@@ -36,7 +37,8 @@ var colorsRef = {
              'Furniture':[255,128,0],
               'Luxuries':[0,0,255],
         'Survival goods':[255,255,0],
-       'Treasure hunter':[160,0,160]
+       'Treasure hunter':[160,0,160],
+               'Unknown':[48,48,48]
   },
   'Translocators': { 
           'Translocator':[192,0,192],
@@ -61,7 +63,7 @@ class LayerSwitcher {
         if (layer.get('visible')) { 
           layer.setVisible(false);
           document.getElementById('layerSwitcherBtHide' + layer.get('name')).innerHTML = '👁';
-          this.toggleLegendVis(layer.get('name'), true);
+          switcher.toggleLegendVis(layer.get('name'), true);
         } else { 
           layer.setVisible(true);
           document.getElementById('layerSwitcherBtHide' + layer.get('name')).innerHTML = '◌';
@@ -112,45 +114,73 @@ class LayerSwitcher {
     var itemsList = document.createElement('ul');
     itemsList.showLegend = true;
     itemsList.id = 'legend' + layer.get('name');
-    for (var i in colorsRef[layer.get('name')]) {
-      var curId = 'icon' + layer.get('name') + i.replace(/ /, '');
-      var row = document.createElement('li');
-      var symbol = document.createElement('object');
-      if (typeof(icons[layer.get('name')]) == "object") { 
-        symbol.data = icons[layer.get('name')][i]
-        if (symbol.data.endsWith('png')) { 
-          symbol.style = 'vertical-align: middle; margin-right: 4pt; margin-bottom: 4pt;';
-          symbol.type = 'image/png';
-        }
-        else { 
-          symbol.style = 'width: 5mm; height: auto; vertical-align: middle; margin-right: 4pt; margin-bottom: 4pt;';
-          symbol.type = 'image/svg+xml';
-        }
-      }
-      else { 
+    if (layer instanceof ol.layer.Tile) {
+      // Warning: hard coded stuff, if we want legends on other raster layers, this needs to change
+      for (var i in genChunksPalette) {
+        var curId = 'icon' + layer.get('name').replace(/ /, '') + i.replace(/\./, 'd') ;
+        var row = document.createElement('li');
+        var symbol = document.createElement('object');
         symbol.data = icons[layer.get('name')]
         symbol.style = 'width: 5mm; height: auto; vertical-align: middle; margin-right: 4pt; margin-bottom: 4pt;';
         symbol.type = 'image/svg+xml';
-      }
-      symbol.id = curId;
-      symbol.layer = layer.get('name');
-      symbol.traderType = i;
-      if (symbol.data.endsWith('svg')) {
+        symbol.id = curId;
+        symbol.layer = layer.get('name');
+        symbol.versionString = i;
         symbol.addEventListener('load', function(e) { 
           e.target.contentDocument.getElementById('icon').setAttribute('style', e.target.contentDocument.getElementById('icon').getAttribute('style').replace(/#ffffff/, 'rgb(' +
-            colorsRef[e.target.layer][e.target.traderType][0] +
+            genChunksPalette[e.target.versionString][0] +
             ','+
-            colorsRef[e.target.layer][e.target.traderType][1] +
+            genChunksPalette[e.target.versionString][1] +
             ','+
-            colorsRef[e.target.layer][e.target.traderType][2] + ')'
+            genChunksPalette[e.target.versionString][2] + ')'
             )
           );
         });
+        row.append(symbol);
+        row.append(document.createTextNode(i));
+        itemsList.append(row);
       }
-      row.append(symbol);
-      row.append(document.createTextNode(i));
-      itemsList.append(row);
-      //svg.contentDocument.getElementById('icon').setAttribute('fill', i[1]);
+    } else {
+      for (var i in colorsRef[layer.get('name')]) {
+        var curId = 'icon' + layer.get('name') + i.replace(/ /, '');
+        var row = document.createElement('li');
+        var symbol = document.createElement('object');
+        if (typeof(icons[layer.get('name')]) == "object") { 
+          symbol.data = icons[layer.get('name')][i]
+          if (symbol.data.endsWith('png')) { 
+            symbol.style = 'vertical-align: middle; margin-right: 4pt; margin-bottom: 4pt;';
+            symbol.type = 'image/png';
+          }
+          else { 
+            symbol.style = 'width: 5mm; height: auto; vertical-align: middle; margin-right: 4pt; margin-bottom: 4pt;';
+            symbol.type = 'image/svg+xml';
+          }
+        }
+        else { 
+          symbol.data = icons[layer.get('name')]
+          symbol.style = 'width: 5mm; height: auto; vertical-align: middle; margin-right: 4pt; margin-bottom: 4pt;';
+          symbol.type = 'image/svg+xml';
+        }
+        symbol.id = curId;
+        symbol.layer = layer.get('name');
+        symbol.traderType = i;
+        if (symbol.data.endsWith('svg')) {
+          symbol.addEventListener('load', function(e) { 
+            e.target.contentDocument.getElementById('icon').setAttribute('style', e.target.contentDocument.getElementById('icon').getAttribute('style').replace(/#ffffff/, 'rgb(' +
+              colorsRef[e.target.layer][e.target.traderType][0] +
+              ','+
+              colorsRef[e.target.layer][e.target.traderType][1] +
+              ','+
+              colorsRef[e.target.layer][e.target.traderType][2] + ')'
+              )
+            );
+          });
+        }
+        row.append(symbol);
+        row.append(document.createTextNode(i));
+        itemsList.append(row);
+        //svg.contentDocument.getElementById('icon').setAttribute('fill', i[1]);
+      }
     }
     this.el.append(itemsList);
     this.layers[layer.get('name')] = layerBlock
@@ -273,11 +303,25 @@ var vsTranslocators = new ol.layer.Vector({
   }
 });
 
-var vsWorld = new ol.source.XYZ({ 
-  imageSmoothing: false,
-  wrapx: false,
-  tileGrid: vsWorldGrid, // defined in worldExtent.js
-  tileUrlFunction: function(tileCoord) { return('./rasters/world/' + String(tileCoord[0]) + '/' + String(tileCoord[1]) + '/' + String(tileCoord[2]) + '.png') }
+var vsWorld =  new ol.layer.Tile({ 
+    name: 'World',
+    source: new ol.source.XYZ({ 
+      imageSmoothing: false,
+      wrapx: false,
+      tileGrid: vsWorldGrid, // defined in worldExtent.js
+      tileUrlFunction: function(tileCoord) { return('./rasters/world/' + String(tileCoord[0]) + '/' + String(tileCoord[1]) + '/' + String(tileCoord[2]) + '.png') }
+    })
+})
+var vsGenChunks =  new ol.layer.Tile({ 
+    className: 'vsGenChunks',
+    opacity: 0.9,
+    name: 'Explored Chunks',
+    source: new ol.source.XYZ({ 
+      imageSmoothing: false,
+      wrapx: false,
+      tileGrid: vsGenChunksGrid, // defined in genChunksExtent.js
+      tileUrlFunction: function(tileCoord) { return('./rasters/gen_chunks/' + String(tileCoord[0]) + '/' + String(tileCoord[1]) + '/' + String(tileCoord[2]) + '.png') }
+    })
 })
 
 /* ######################### Controllers ######################### */
@@ -295,7 +339,8 @@ var map = new ol.Map({
   target: 'map',
   controls: ol.control.defaults().extend([mousePos]),
   layers: [
-    new ol.layer.Tile({ source: vsWorld }),
+    vsWorld,
+    vsGenChunks,
     vsTraders,
     vsTranslocators,
     vsLandmarks
@@ -372,13 +417,14 @@ map.on('singleclick', function (e) {
       dst1 = Math.abs(coords[0] - e.coordinate[0] + coords[1] - e.coordinate[1])
       dst2 = Math.abs(coords[2] - e.coordinate[0] + coords[3] - e.coordinate[1])
       console.log([dst1,dst2])
-      alertString = 'To add this translocator pair to your in game map, copy paste these two lines into the game chat. The translocator the closet to where you clicked is first in the list.\n\n/waypoint addati '
+      alertString = 'To add this translocator pair to your in game map, copy paste these two lines into the game chat. The translocator the closet to where you clicked is first in the list.\n\n/waypoint addati Spiral '
       coordsString = ''
       coordsDst1 = coords[0] + ' 110 ' + coords[1]*-1 
       coordsDst2 = coords[2] + ' 110 ' + coords[3]*-1 
       if (dst1 < dst2) { coordsString += coordsDst1; coordsString2 = coordsDst2 }
       else { coordsString += coordsDst2; coordsString2 = coordsDst1 }
-      alert(alertString + coordsString + ' false purple TL to ' + coordsString2.replace(' 110 ', ', ') + '\n\n/waypoint addati ' + coordsString2 + ' false purple TL to ' + coordsString.replace(' 110 ', ', '))
+      alert(alertString + coordsString + ' false purple TL to ' + coordsString2.replace(' 110 ', ', ') + '\n\n/waypoint addati Spiral ' + coordsString2 + ' false purple TL to ' + coordsString.replace(' 110 ', ', '))
+
       return true
     }
   });
@@ -388,3 +434,7 @@ map.on('singleclick', function (e) {
 switcher.buildLegend(vsTranslocators);
 switcher.buildLegend(vsTraders);
 switcher.buildLegend(vsLandmarks);
+switcher.buildLegend(vsGenChunks);
+filter = new ol.filter.CSS({ blend: 'hard-light' });
+vsGenChunks.addFilter(filter);
+switcher.toggleVis(vsGenChunks.get('name')); 
