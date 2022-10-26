@@ -1,6 +1,7 @@
 var vsWorldGrid = new ol.tilegrid.TileGrid({
-extent: [-25856.5,-98719.5,66367.5,19520.5],
-origin: [-25856.5,19520.5],
-resolutions: [512,256,128,64,32,16,8,4,2,1],
-tileSize: [256, 256],
-tilePixelRatio:2 })
+    extent: [-16096.5,-35383.5,15871.5,10536.5],
+    origin: [-16096.5,10536.5],
+    resolutions: [256,128,64,32,16,8,4,2,1],
+    tileSize: [256, 256],
+    tilePixelRatio:2 })
+    
