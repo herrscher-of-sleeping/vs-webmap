@@ -29,9 +29,11 @@ var icons = {
   'Traders': 'icons/waypoints/trader.svg',
   'Translocators': 'icons/waypoints/spiral.svg',
   'Landmarks': {
-    'Player': 'icons/waypoints/home.svg',
+    'Base': 'icons/waypoints/home.svg',
     'Misc': 'icons/waypoints/star1.svg',
     'Server': 'icons/aurafury/server.png',
+    'TL': 'icons/aurafury/ladder.png',
+    'default': 'icons/aurafury/ladder.png',
   },
   'Explored Chunks': 'icons/default/square.svg'
 }
@@ -39,18 +41,18 @@ var icons = {
 // Icons color references table by icon type
 var colorsRef = {
   'Traders': {
-    'Artisan': [0, 240, 240],
-    'Building materials': [255, 0, 0],
-    'Clothing': [0, 128, 0],
-    'Commodities': [128, 128, 128],
-    'Agricultural': [200, 192, 128],
-    'Furniture': [255, 128, 0],
-    'Luxuries': [0, 0, 255],
-    'Survival goods': [255, 255, 0],
-    'Treasure hunter': [160, 0, 160],
-    'Glass': [255, 192, 192],
-    'Pottery': [128, 92, 0],
-    'Unknown': [48, 48, 48]
+    'artisan': [0, 240, 240],
+    'buildmaterials': [255, 0, 0],
+    'clothing': [0, 128, 0],
+    'commodities': [128, 128, 128],
+    'foods': [200, 192, 128],
+    'furniture': [255, 128, 0],
+    'luxuries': [0, 0, 255],
+    'survivalgoods': [255, 255, 0],
+    'treasurehunter': [160, 0, 160],
+    'glass': [255, 192, 192],
+    'pottery': [128, 92, 0],
+    'unknown': [48, 48, 48]
   },
   'Translocators': {
     'Translocator': [192, 0, 192],
@@ -59,7 +61,7 @@ var colorsRef = {
   },
   'Landmarks': {
     'Server': undefined, // This one uses a PNG, we don't want to color it
-    'Player': [192, 192, 192],
+    'Base': [192, 192, 192],
     'Misc': [224, 224, 224]
   }
 }
@@ -692,7 +694,7 @@ var vsTraders = new ol.layer.Vector({
   name: 'Traders',
   minZoom: 3,
   source: new ol.source.Vector({
-    url: 'traders_points.geojson',
+    url: 'traders.geojson',
     format: new ol.format.GeoJSON(),
   }),
   style: function (feature) {
@@ -710,7 +712,7 @@ var vsTranslocators = new ol.layer.Vector({
   name: 'Translocators',
   minZoom: 3,
   source: new ol.source.Vector({
-    url: 'translocators_lines.geojson',
+    url: 'translocators.geojson',
     format: new ol.format.GeoJSON(),
   }),
   style: function (feature) {
