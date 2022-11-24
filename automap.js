@@ -3,9 +3,22 @@ var title = document.title;
 var adr = document.location.href.replace(/\?.*/, "");
 
 const args = new URLSearchParams(document.location.href.replace(/.*\?/, ''));
-var cx = 512000;
-var cy = 512000;
+var sizeX = 512000;
+var sizeY = 512000;
+var cx = sizeX;
+var cy = sizeY;
 var zm = 9;
+var dataFolder = 'data/test/';
+var tileCordOffset = 2000;
+var tileSize = 256;
+
+var vsWorldGrid = new ol.tilegrid.TileGrid({
+  extent: [0, 0, sizeX * 2, sizeY * 2],
+  origin: [sizeX, sizeY],
+  resolutions: [1],
+  tileSize: [tileSize, tileSize],
+  tilePixelRatio: tileSize });
+  
 
 if (args.has('x')) { cx = args.get('x') }
 if (args.has('y')) { cy = args.get('y') }
@@ -31,9 +44,7 @@ var icons = {
   'Landmarks': {
     'Base': 'icons/waypoints/home.svg',
     'Misc': 'icons/waypoints/star1.svg',
-    'Server': 'icons/aurafury/server.png',
-    'TL': 'icons/aurafury/ladder.png',
-    'default': 'icons/aurafury/ladder.png',
+    'Server': 'icons/aurafury/server.png'
   },
   'Explored Chunks': 'icons/default/square.svg'
 }
@@ -41,17 +52,18 @@ var icons = {
 // Icons color references table by icon type
 var colorsRef = {
   'Traders': {
-    'artisan': [0, 240, 240],
-    'buildmaterials': [255, 0, 0],
-    'clothing': [0, 128, 0],
-    'commodities': [128, 128, 128],
-    'foods': [200, 192, 128],
-    'furniture': [255, 128, 0],
-    'luxuries': [0, 0, 255],
-    'survivalgoods': [255, 255, 0],
-    'treasurehunter': [160, 0, 160],
-    'glass': [255, 192, 192],
-    'pottery': [128, 92, 0],
+    'Trader (Artisan)': [0, 240, 240],
+    'Building materials trader': [255, 0, 0],
+    'Clothing trader': [0, 128, 0],
+    'Commodities trader': [128, 128, 128],
+    'Agriculture trader': [200,192,128],
+    'Foods trader': [200, 192, 128],
+    'Furniture trader': [255, 128, 0],
+    'Luxuries trader': [0, 0, 255],
+    'Survival goods trader': [255, 255, 0],
+    'Treasure hunter trader': [160, 0, 160],
+    'Glass trader': [255, 192, 192],
+    'Pottery trader': [128, 92, 0],
     'unknown': [48, 48, 48]
   },
   'Translocators': {
@@ -748,8 +760,7 @@ var vsWorld = new ol.layer.Tile({
     wrapx: false,
     tileGrid: vsWorldGrid, // defined in worldExtent.js
     tileUrlFunction: function (tileCoord) {
-      return ('./rasters/mw/' + String(2000 + tileCoord[1]) + "_" +String(2000 + tileCoord[2]) + '.png');
-      // return ('./rasters/mw/' + String(tileCoord[1]) + "_" +String( tileCoord[2]) + '.png');
+      return (dataFolder + '/world/' + String(tileCordOffset + tileCoord[1]) + "_" + String(tileCordOffset + tileCoord[2]) + '.png');
     }
   })
 })
@@ -768,7 +779,7 @@ var vsWorld = new ol.layer.Tile({
 /* ######################### Controllers ######################### */
 var mousePos = new ol.control.MousePosition({
   coordinateFormat: function (coordinate) {
-    return ol.coordinate.toStringXY([coordinate[0], coordinate[1]], 0);
+    return ol.coordinate.toStringXY([(sizeX - coordinate[0])*-1, (coordinate[1] - sizeY)*-1], 0);
   },
   className: 'coords',
   target: document.getElementById('mousePos'),
@@ -859,8 +870,8 @@ map.on('singleclick', function (e) {
       let dst1 = Math.abs(coords[0] - e.coordinate[0] + coords[1] - e.coordinate[1]);
       let dst2 = Math.abs(coords[2] - e.coordinate[0] + coords[3] - e.coordinate[1]);
       let coordsString = '';
-      let coordsDst1 = coords[0] + ' 110 ' + coords[1] * -1;
-      let coordsDst2 = coords[2] + ' 110 ' + coords[3] * -1;
+      let coordsDst1 = ((sizeX - coords[0])*-1) + ' 110 ' + (sizeY - coords[1]);
+      let coordsDst2 = ((sizeX - coords[2])*-1) + ' 110 ' + (sizeY - coords[3]);
       if (dst1 < dst2) { coordsString += coordsDst1; coordsString2 = coordsDst2; }
       else { coordsString += coordsDst2; coordsString2 = coordsDst1; }
       // Was the user holding shift?
@@ -897,7 +908,7 @@ map.on('singleclick', function (e) {
         },
         'description2': {
           'type': 'p',
-          'content': `/waypoint addati trader ${coords[0]} 110 ${-coords[1]} false ${color.toUpperCase()} ${f.get('name')} the ${f.get('wares').toLowerCase()} trader`
+          'content': `/waypoint addati trader ${(sizeX - coords[0])*-1} 110 ${sizeY -coords[1]} false ${color.toUpperCase()} ${f.get('name')} the ${f.get('wares').toLowerCase()} trader`
         }
       }
       poper.createPopup('trader', show = true, params = { 'elements': elements });
