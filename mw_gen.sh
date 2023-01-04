@@ -6,7 +6,7 @@ we="worldExtent.js"
 rm $mvrt
 gdalbuildvrt -hidenodata -srcnodata "0 0 0" -input_file_list $fl $mvrt
 
-rm -rf /webmap/WebCartographer/mw_out/rasters
+rm -rf data/mw/rasters/
 gdal2tiles.py -p raster -e -r lanczos -z 0-9 -s epsg:3857 --processes=8 -x -w all --xyz $mvrt data/mw/rasters/
 
 
