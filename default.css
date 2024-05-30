@@ -1,5 +1,5 @@
-body { overflow: hidden; padding: 0; margin: 0; height: 100vh; width: 100vw; font-family: 'Cuprum', sans-serif;}
-input, button { font-family: 'Cuprum', sans-serif; }
+body { overflow: hidden; padding: 0; margin: 0; height: 100vh; width: 100vw; font-family: 'Arial', sans-serif;}
+input, button { font-family: 'Arial', sans-serif; }
 #map { height: 100vh; width: 100vw; background-color: var(--mapBg);}
 #mousePos { position: absolute; bottom: 0.5vh; right: 0.5vh; font-size: 14pt; min-width: 4em; font-family: 'Fire Code', monospace; text-align: center; }
 #contributors { position: absolute; bottom: 0.5vh; left: 0.5vh; display: flex; flex-direction: row; flex-wrap: nowrap; font-size: 12pt; }

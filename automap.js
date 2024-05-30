@@ -954,9 +954,6 @@ window.onkeyup = function (kp) {
 
 switcher.toggleVis(vsTraders.get('name'))
 switcher.toggleVis(vsTranslocators.get('name'))
-// filter = new ol.filter.CSS({ blend: 'hard-light' });
-// vsGenChunks.addFilter(filter);
-
 switcher.toggleVis(vsGenChunks.get('name'));
 switcher.toggleLegendVis(vsLandmarks.get('name'))
 goToCoords(cx+','+ cy);
