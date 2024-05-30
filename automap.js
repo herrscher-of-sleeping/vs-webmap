@@ -21,7 +21,7 @@ var zm = 6;
 var dataFolder = 'data';
 
 if (args.has('x')) { cx = args.get('x') }
-if (args.has('y')) { cy = args.get('y') }
+if (args.has('y')) { cy = -args.get('y') }
 if (args.has('zoom')) { zm = args.get('zoom') }
 
 if (localStorage.labelSize === undefined) { localStorage.labelSize = 10; }
@@ -478,10 +478,7 @@ function goToCoords(where) {
   if (where.match(/,/g) && where.match(/,/g).length > 0) {
     where = where.replace(/[^\d,-]/g, '');
     var xy = where.split(/,/);
-    xy[1] = -xy[1]
-    if (map.getView().getZoom() < 8) { view.setZoom(9); }
-    //if (xy.length == 2) { view.setCenter([xy[0], xy[1]]); }
-    //else { view.setCenter([xy[0], xy[2]]); }
+    xy[1] = -xy[1];
     if (xy.length == 2) { view.animate({ 'center': [xy[0], xy[1]], 'duration': 200 }); }
     else { view.animate({ 'center': [xy[0], xy[2]], 'duration': 200 }); }
     return true
@@ -490,7 +487,6 @@ function goToCoords(where) {
     where = where.replace(/[^\d=-]/g, '').replace(/=/, '');
     var xyz = where.split(/=/);
     xyz[2] = -xyz[2];
-    if (map.getView().getZoom() < 8) { view.setZoom(9); }
     view.animate({ 'center': [xyz[0], xyz[2]], 'duration': 200 });
     return true
   }
@@ -724,7 +720,7 @@ var vsTraders = new ol.layer.Vector({
 
 var vsTranslocators = new ol.layer.Vector({
   name: 'Translocators',
-  minZoom: 3,
+  minZoom: 2,
   source: new ol.source.Vector({
     url: dataFolder + '/geojson/translocators.geojson',
     format: new ol.format.GeoJSON(),
@@ -958,6 +954,9 @@ window.onkeyup = function (kp) {
 
 switcher.toggleVis(vsTraders.get('name'))
 switcher.toggleVis(vsTranslocators.get('name'))
+// filter = new ol.filter.CSS({ blend: 'hard-light' });
+// vsGenChunks.addFilter(filter);
 
 switcher.toggleVis(vsGenChunks.get('name'));
 switcher.toggleLegendVis(vsLandmarks.get('name'))
+goToCoords(cx+','+ cy);
