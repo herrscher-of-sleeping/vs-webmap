@@ -764,17 +764,23 @@ var vsWorld = new ol.layer.Tile({
     url: dataFolder + '/world/{z}/{x}_{y}.png',
   })
 })
-/*var vsGenChunks =  new ol.layer.Tile({ 
-    className: 'vsGenChunks',
-    opacity: 0.9,
-    name: 'Explored Chunks',
-    source: new ol.source.XYZ({ 
-      imageSmoothing: false,
-      wrapx: false,
-      tileGrid: vsGenChunksGrid, // defined in genChunksExtent.js
-      tileUrlFunction: function(tileCoord) { return('./rasters/gen_chunks/' + String(tileCoord[0]) + '/' + String(tileCoord[1]) + '/' + String(tileCoord[2]) + '.png') }
+
+// chunk version layer
+const vsGenChunks = new ol.layer.Vector({
+  className: 'vsGenChunks',
+  name: 'Explored Chunks',
+  source: new ol.source.Vector({
+    url: dataFolder + "/geojson/chunk.geojson",
+    format: new ol.format.GeoJSON(),
+  }),
+  opacity: 0.5,
+  style: function (feature) {
+    return new ol.style.Style({
+      fill: new ol.style.Fill({ color: feature.get("color") }),
+      stroke: new ol.style.Stroke({ color: "#000000", width: 1 }),
     })
-})*/
+  }
+});
 
 /* ######################### Controllers ######################### */
 var mousePos = new ol.control.MousePosition({
@@ -799,7 +805,7 @@ var map = new ol.Map({
   controls: [mousePos],
   layers: [
     vsWorld,
-    //vsGenChunks,
+    vsGenChunks,
     vsTraders,
     vsTranslocators,
     vsLandmarks
@@ -829,15 +835,6 @@ map.on('pointermove', function (e) {
     selectedTrader = undefined;
   }
   descTL = ''
-  map.forEachFeatureAtPixel(e.pixel, function (f, l) {
-    if (l.get('name') == 'Translocators') {
-      selectedTL = f;
-      descTL = f.get('label')
-      if (descTL) { descTL = 'Translocator: ' + descTL; }
-      f.setStyle(highlightStyleTranslocator);
-      return true
-    }
-  });
   descTrader = ''
   map.forEachFeatureAtPixel(e.pixel, function (f, l) {
     if (l.get('name') == 'Traders') {
@@ -846,9 +843,21 @@ map.on('pointermove', function (e) {
       f.setStyle(highlightStyleTrader);
       return true
     }
-    /*else if (l.get('name') == 'Landmarks') {
-      desc = f.get('label');
-    }*/
+    else if (l.get('name') == 'Translocators') {
+      selectedTL = f;
+      descTL = f.get('label')
+      if (descTL) { descTL = 'Translocator: ' + descTL; }
+      f.setStyle(highlightStyleTranslocator);
+      return true
+    }
+    else if (l.get('name') == 'Landmarks') {
+      descTL = f.get('label');
+      return true
+    }
+    else if (l.get('name') == 'Explored Chunks') {
+      descTL = f.get('version');
+      return true
+    }
   });
   if (descTL || descTrader) {
     desc = ''
@@ -920,10 +929,7 @@ map.on('singleclick', function (e) {
 switcher.buildLegend(vsTranslocators);
 switcher.buildLegend(vsTraders);
 switcher.buildLegend(vsLandmarks);
-//switcher.buildLegend(vsGenChunks);
-//filter = new ol.filter.CSS({ blend: 'hard-light' });
-//vsGenChunks.addFilter(filter);
-//switcher.toggleVis(vsGenChunks.get('name')); 
+switcher.buildLegend(vsGenChunks);
 
 /* ######################### Start the popups and tools managers ######################### */
 poper = new PopupManager();
@@ -952,3 +958,6 @@ window.onkeyup = function (kp) {
 
 switcher.toggleVis(vsTraders.get('name'))
 switcher.toggleVis(vsTranslocators.get('name'))
+
+switcher.toggleVis(vsGenChunks.get('name'));
+switcher.toggleLegendVis(vsLandmarks.get('name'))
