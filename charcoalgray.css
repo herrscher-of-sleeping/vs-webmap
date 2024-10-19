@@ -53,9 +53,9 @@ input, button { font-family: 'Arial', sans-serif; }
 #layers .layerSwitcherTitle { margin:4pt 0; padding: 0 0 2pt 0; border-bottom: 1px solid var(--layerSwitcherTitleSeparator); font-weight: bold;}
 #layerSwitcher { margin:4pt 0 0 0; padding: 2pt 0 2pt 2pt;}
 #layerSwitcher .layerSwitcherTitle { margin:4pt 0 8px 0; padding: 0; border-bottom: 1px solid var(--layerSwitcherLayerSeparator); font-weight: bold; }
-#layerSwitcher .layerSwitcherTitle button { font-size: 8pt; padding: 0 2pt 1pt 2pt; margin: 1pt 0 0 1pt; border-width: 1px; border-radius: 4px; position: relative; top: -2pt; float: right; height: 14pt; text-align: center; width: 2em; font-weight: bold; font-family: sans-serif;}
-#layerSwitcher .layerSwitcherTitle button:hover { background-color: var(--layerSwitcherBtnHoverBg);}
-#layerSwitcher .layerSwitcherTitle button:active { background-color: var(--layerSwitcherBtnActiveBg);}
+#layerSwitcher button { font-size: 8pt; padding: 0 2pt 1pt 2pt; margin: 1pt 0 0 1pt; border-width: 1px; border-radius: 4px; position: relative; top: -2pt; float: right; height: 14pt; text-align: center; width: 2em; font-weight: bold; font-family: sans-serif;}
+#layerSwitcher button:hover { background-color: var(--layerSwitcherBtnHoverBg);}
+#layerSwitcher button:active { background-color: var(--layerSwitcherBtnActiveBg);}
 #layerSwitcher .layerBlock { margin: 0; padding: 0;}
 #layerSwitcher ul { margin: 0; padding: 0;}
 #layerSwitcher ul li { margin: 0; padding: 0; list-style-type: none;}

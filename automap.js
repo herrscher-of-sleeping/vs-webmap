@@ -1,6 +1,6 @@
 // Get the data we need for the URL copy/paste handling
-var title = document.title = settings.title;
-var adr = document.location.href.replace(/\?.*/, "");
+let title = document.title = settings.title;
+let adr = document.location.href.replace(/\?.*/, "");
 
 const args = new URLSearchParams(document.location.href.replace(/.*\?/, ''));
 
@@ -15,10 +15,10 @@ lastUpdated.innerText = settings.lastUpdated;
 let titleName = document.getElementById("titleName");
 titleName.innerText = settings.titleBarName;
 
-var cx = 0;
-var cy = 0;
-var zm = 6;
-var dataFolder = 'data';
+let cx = 0;
+let cy = 0;
+let zm = 6;
+let dataFolder = 'data';
 
 if (args.has('x')) { cx = args.get('x') }
 if (args.has('y')) { cy = -args.get('y') }
@@ -35,10 +35,10 @@ function applyStyle() {
 applyStyle();
 
 // Find the inspector
-var inspector = document.getElementById('status');
+let inspector = document.getElementById('status');
 
 // Path for all the icons, layers with multiple icons use a dict
-var icons = {
+let icons = {
   'Traders': 'icons/waypoints/trader.svg',
   'Translocators': 'icons/waypoints/spiral.svg',
   'Landmarks': {
@@ -50,7 +50,7 @@ var icons = {
 }
 
 // Icons color references table by icon type
-var colorsRef = {
+let colorsRef = {
   'Traders': {
     'Artisan trader': [0, 240, 240],
     'Building materials trader': [255, 0, 0],
@@ -68,7 +68,7 @@ var colorsRef = {
   },
   'Translocators': {
     'Translocator': [192, 0, 192],
-    'Named Translocator': [192, 128, 255],
+    'Named Translocator': [71, 45, 255],
     'Spawn Translocator': [0, 192, 192]
   },
   'Landmarks': {
@@ -77,8 +77,35 @@ var colorsRef = {
     'Misc': [224, 224, 224]
   }
 }
+let showSubLayerItems = {
+  "Traders": {
+    "Artisan trader": true,
+    "Building materials trader": true,
+    "Clothing trader": true,
+    "Commodities trader": true,
+    "Agriculture trader": true,
+    "Foods trader": true,
+    "Furniture trader": true,
+    "Luxuries trader": true,
+    "Survival goods trader": true,
+    "Treasure hunter trader": true,
+    "Glass trader": true,
+    "Pottery trader": true,
+    "unknown": true,
+  },
+  "Translocators": {
+    "Translocator": true,
+    "Named Translocator": true,
+    "Spawn Translocator": true,
+  },
+  "Landmarks": {
+    "Server": true,
+    "Base": true,
+    "Misc": true,
+  },
+};
 
-var toolsRef = {
+let toolsRef = {
   'zoomIn': {
     'id': 'zoomIn',
     'icon': '+',
@@ -117,7 +144,7 @@ var toolsRef = {
   }
 }
 
-var popupsRef = {
+let popupsRef = {
   'gps': {
     'title': 'Move to coordinates',
     'css': ['c', 'gps'],
@@ -281,38 +308,40 @@ class PopupManager {
 
   createPopup(which, show = true, params = false) {
     if (!(which in this.popups) && which in popupsRef) {
-      var focus = false;
-      var popupBlock = document.createElement('DIV');
+      let focus = false;
+      let popupBlock = document.createElement('DIV');
       popupBlock.id = 'popup_' + which;
       popupBlock.className = 'popup ' + popupsRef[which]['css'].join(' ');
-      var title = document.createElement('div');
+      let title = document.createElement('div');
       title.className = 'title';
-      var txt = document.createTextNode(popupsRef[which]['title']);
+      let txt = document.createTextNode(popupsRef[which]['title']);
       title.append(txt);
       this.popups[which] = popupBlock;
       popupBlock.append(title);
-      var ref = popupsRef[which]['elements'];
+      let ref = popupsRef[which]['elements'];
       if (popupsRef[which]['elements'] == 'params') {
         ref = params['elements']
       }
-      for (var el in ref) {
-        var e = ref[el];
+      for (let el in ref) {
+        let e = ref[el];
         switch (e['type']) {
             // Paragraph //
-          case 'p':
-            var paragraph = document.createElement('P');
+          case 'p':{
+
+            let paragraph = document.createElement('P');
             paragraph.innerHTML = e['content'];
             popupBlock.append(paragraph);
             break;
+          }
             // Input box //
-          case 'input':
+          case 'input': {
             if (e['label']) {
-              var label = document.createElement('LABEL');
+              let label = document.createElement('LABEL');
               label.for = e['name'];
               label.innerText = e['label'];
               popupBlock.append(label);
             }
-            var input = document.createElement('INPUT');
+            let input = document.createElement('INPUT');
             input.type = e['input-type'];
             if (input.type == 'number') {
               input.min = e['min'];
@@ -328,15 +357,16 @@ class PopupManager {
             popupBlock.append(input);
             if (e['focus']) { focus = e['id']; }
             break;
+          }
             // Select box //
-          case 'select':
+          case 'select':{
             if (e['label']) {
-              var label = document.createElement('LABEL');
+              let label = document.createElement('LABEL');
               label.for = e['name'];
               label.innerText = e['label'];
               popupBlock.append(label);
             }
-            var input = document.createElement('SELECT');
+            let input = document.createElement('SELECT');
             input.name = e['name'];
             input.id = e['id'];
             let index = 0;
@@ -373,22 +403,24 @@ class PopupManager {
             popupBlock.append(input);
             if (e['focus']) { focus = e['id']; }
             break;
+          }
             // Web Object
-          case 'extSource':
-          async function getFragment(u) { return await (await fetch(u)).text(); }
-          async function getFragmentWrapper(div, content) { div.innerHTML = await getFragment(content); }
+          case 'extSource': {
+            async function getFragment(u) { return await (await fetch(u)).text(); }
+            async function getFragmentWrapper(div, content) { div.innerHTML = await getFragment(content); }
             let div = document.createElement('DIV');
             div.innerHTML = '<p>Loading... ⌛</p>';
             div.innerHTML = getFragmentWrapper(div, e['content']);
             popupBlock.append(div);
             break;
+          }
         }
       }
-      var controls = document.createElement('DIV');
+      let controls = document.createElement('DIV');
       controls.className = 'controls';
-      for (var el in popupsRef[which]['controls']) {
-        var e = popupsRef[which]['controls'][el];
-        var button = document.createElement('button');
+      for (let el in popupsRef[which]['controls']) {
+        let e = popupsRef[which]['controls'][el];
+        let button = document.createElement('button');
         button.innerHTML = e['title'];
         button.className = 'c';
         if (e['default']) { button.classList.add('default'); }
@@ -406,7 +438,7 @@ class PopupManager {
 
   showPopup(which, focus = false) {
     this.popups[which].classList.add('vis');
-    var popupBG = document.createElement('DIV');
+    let popupBG = document.createElement('DIV');
     popupBG.id = 'popupBG';
     document.body.appendChild(popupBG);
     document.body.appendChild(this.popups[which]);
@@ -427,11 +459,11 @@ class Tools {
   }
 
   addTools() {
-    var toolsBlock = document.getElementById('tools');
-    var btHide = document.createElement('button');
-    for (var el in toolsRef) {
-      var e = toolsRef[el];
-      var button = document.createElement('button');
+    let toolsBlock = document.getElementById('tools');
+    let btHide = document.createElement('button');
+    for (let el in toolsRef) {
+      let e = toolsRef[el];
+      let button = document.createElement('button');
       button.innerHTML = e['icon'];
       button.title = e['title'];
       button.id = e['id'];
@@ -477,7 +509,7 @@ function goToCoords(where) {
   where = where.replace(/[\s\u00A0\t]/g, '');
   if (where.match(/,/g) && where.match(/,/g).length > 0) {
     where = where.replace(/[^\d,-]/g, '');
-    var xy = where.split(/,/);
+    let xy = where.split(/,/);
     xy[1] = -xy[1];
     if (xy.length == 2) { view.animate({ 'center': [xy[0], xy[1]], 'duration': 200 }); }
     else { view.animate({ 'center': [xy[0], xy[2]], 'duration': 200 }); }
@@ -485,7 +517,7 @@ function goToCoords(where) {
   }
   else if (where.match(/=/g) && where.match(/=/g).length == 3) {
     where = where.replace(/[^\d=-]/g, '').replace(/=/, '');
-    var xyz = where.split(/=/);
+    let xyz = where.split(/=/);
     xyz[2] = -xyz[2];
     view.animate({ 'center': [xyz[0], xyz[2]], 'duration': 200 });
     return true
@@ -516,7 +548,7 @@ class LayerSwitcher {
   }
 
   toggleLegendVis(legendName, hideOnly) {
-    var legend = document.getElementById('legend' + legendName);
+    let legend = document.getElementById('legend' + legendName);
     if (legend.showLegend == true) {
       legend.showLegend = false;
       legend.style.display = 'none';
@@ -529,22 +561,22 @@ class LayerSwitcher {
   }
 
   buildLegend(layer) {
-    var layerBlock = document.createElement('DIV');
+    let layerBlock = document.createElement('DIV');
     layerBlock.id = 'ls' + layer.get('name');
     layerBlock.className = 'layerBlock';
     this.el.append(layerBlock);
-    var title = document.createElement('div');
+    let title = document.createElement('div');
     title.className = 'layerSwitcherTitle';
-    var txt = document.createTextNode(layer.get('name'));
+    let txt = document.createTextNode(layer.get('name'));
     title.append(txt);
-    var btHide = document.createElement('button');
+    let btHide = document.createElement('button');
     btHide.layerSwitch = layer.get('name');
     btHide.innerHTML = '◌';
     btHide.className = 'c';
     btHide.title = 'Toggle the visibility for the ' + layer.get('name') + ' layer.';
     btHide.id = 'layerSwitcherBtHide' + layer.get('name');
     btHide.onclick = function (e) { switcher.toggleVis(layer.get('name')); }
-    var btLegend = document.createElement('button');
+    let btLegend = document.createElement('button');
     btLegend.legendSwitch = layer.get('name');
     btLegend.innerHTML = '△';
     btLegend.className = 'c';
@@ -554,15 +586,15 @@ class LayerSwitcher {
     title.append(btLegend);
     title.append(btHide);
     layerBlock.append(title);
-    var itemsList = document.createElement('ul');
+    let itemsList = document.createElement('ul');
     itemsList.showLegend = true;
     itemsList.id = 'legend' + layer.get('name');
     if (layer instanceof ol.layer.Tile) {
       // Warning: hard coded stuff, if we want legends on other raster layers, this needs to change
-      for (var i in genChunksPalette) {
-        var curId = 'icon' + layer.get('name').replace(/ /, '') + i.replace(/\./, 'd');
-        var row = document.createElement('li');
-        var symbol = document.createElement('object');
+      for (let i in genChunksPalette) {
+        let curId = 'icon' + layer.get('name').replace(/ /, '') + i.replace(/\./, 'd');
+        let row = document.createElement('li');
+        let symbol = document.createElement('object');
         symbol.data = icons[layer.get('name')]
         symbol.style = 'width: 5mm; height: auto; vertical-align: middle; margin-right: 4pt; margin-bottom: 4pt;';
         symbol.type = 'image/svg+xml';
@@ -584,10 +616,27 @@ class LayerSwitcher {
         itemsList.append(row);
       }
     } else {
-      for (var i in colorsRef[layer.get('name')]) {
-        var curId = 'icon' + layer.get('name') + i.replace(/ /, '');
-        var row = document.createElement('li');
-        var symbol = document.createElement('object');
+      for (let i in colorsRef[layer.get('name')]) {
+        let curId = 'icon' + layer.get('name') + i.replace(/ /, '');
+        let row = document.createElement('li');
+        let symbol = document.createElement('object');
+        let btHide = document.createElement('button');
+        btHide.layerSwitch = "Item: "+i;
+        btHide.innerHTML = '◌';
+        btHide.className = 'c';
+        btHide.title = 'Toggle the visibility for the ' + "Item: "+i + ' layer.';
+        btHide.id = 'layerSwitcherBtHideI' + i;
+        btHide.onclick = function (e) {
+          //switcher.toggleVis("Item: "+i); 
+          let isOn =showSubLayerItems[layer.get('name')][i];
+          showSubLayerItems[layer.get('name')][i] = !isOn;
+          let icon = isOn ? "👁" : "◌";
+          document.getElementById('layerSwitcherBtHideI' + i).innerHTML = icon;
+          vsTranslocators.changed();
+          vsTraders.changed();
+          vsLandmarks.changed();
+        }
+
         if (typeof (icons[layer.get('name')]) == "object") {
           symbol.data = icons[layer.get('name')][i]
           if (symbol.data.endsWith('png')) {
@@ -621,6 +670,7 @@ class LayerSwitcher {
         }
         row.append(symbol);
         row.append(document.createTextNode(i));
+        row.append(btHide);
         itemsList.append(row);
         //svg.contentDocument.getElementById('icon').setAttribute('fill', i[1]);
       }
@@ -629,10 +679,10 @@ class LayerSwitcher {
     this.layers[layer.get('name')] = layerBlock
   }
 }
-var switcher = new LayerSwitcher('layerSwitcher')
+let switcher = new LayerSwitcher('layerSwitcher')
 
 /* ######################### Highlight styles ######################### */
-var highlightStyleTranslocator = [
+let highlightStyleTranslocator = [
   new ol.style.Style({
     stroke: new ol.style.Stroke({
       color: '#ddaaff',
@@ -646,13 +696,13 @@ var highlightStyleTranslocator = [
       src: icons['Translocators']
     }),
     geometry: function (feature) {
-      var coordinates = feature.getGeometry().getCoordinates();
+      let coordinates = feature.getGeometry().getCoordinates();
       return new ol.geom.MultiPoint(coordinates);
     }
   })
 ];
 
-var highlightStyleTrader = function (feature) {
+let highlightStyleTrader = function (feature) {
   return new ol.style.Style({
     image: new ol.style.Icon({
       color: colorsRef['Traders'][feature.get('wares')].map((val, i) => Math.min(Math.max(val * 1.5, 64), 255)),
@@ -662,7 +712,7 @@ var highlightStyleTrader = function (feature) {
 }
 
 /* ######################### Default layer styles ######################### */
-var vsLandmarks = new ol.layer.Vector({
+let vsLandmarks = new ol.layer.Vector({
   name: 'Landmarks',
   minZoom: 2,
   source: new ol.source.Vector({
@@ -679,14 +729,15 @@ var vsLandmarks = new ol.layer.Vector({
       })
     } // TODO : find a way to return nothing instead of an invisible icon, it would probably be more efficient 
     else {
-      return new ol.style.Style({
-        zIndex: ((feature.get('type') == "Server") ? 1000 : undefined),
-        image: new ol.style.Icon({
+      let isOn = showSubLayerItems['Landmarks'][feature.get('type')];
+      let image=null, text=null;
+      if(isOn){
+        image= new ol.style.Icon({
           color: colorsRef['Landmarks'][feature.get('type')],
-          opacity: 1,
+          opacity: isOn,
           src: icons['Landmarks'][feature.get('type')],
-        }),
-        text: new ol.style.Text({
+        });
+        text= new ol.style.Text({
           font: 'bold ' + String(localStorage.labelSize) + 'px "arial narrow", "sans serif"',
           text: feature.get('label'),
           textAlign: 'left',
@@ -694,13 +745,17 @@ var vsLandmarks = new ol.layer.Vector({
           offsetX: 10,
           fill: new ol.style.Fill({ color: [0, 0, 0] }),
           stroke: new ol.style.Stroke({ color: [255, 255, 255], width: 3 }),
-        })
+        });
+      }
+      return new ol.style.Style({
+        zIndex: ((feature.get('type') == "Server") ? 1000 : undefined),
+        image,text
       })
     }
   }
 });
 
-var vsTraders = new ol.layer.Vector({
+let vsTraders = new ol.layer.Vector({
   name: 'Traders',
   minZoom: 3,
   source: new ol.source.Vector({
@@ -708,17 +763,18 @@ var vsTraders = new ol.layer.Vector({
     format: new ol.format.GeoJSON(),
   }),
   style: function (feature) {
+    let isOn = showSubLayerItems['Traders'][feature.get('wares')];
     return new ol.style.Style({
       image: new ol.style.Icon({
         color: colorsRef['Traders'][feature.get('wares')],
-        opacity: 1,
+        opacity: isOn,
         src: icons['Traders'],
       }),
     })
   }
 });
 
-var vsTranslocators = new ol.layer.Vector({
+let vsTranslocators = new ol.layer.Vector({
   name: 'Translocators',
   minZoom: 2,
   source: new ol.source.Vector({
@@ -726,24 +782,37 @@ var vsTranslocators = new ol.layer.Vector({
     format: new ol.format.GeoJSON(),
   }),
   style: function (feature) {
-    var tlCol = colorsRef['Translocators']['Translocator'];
-    if (feature.get('tag') == 'SPAWN') { tlCol = colorsRef['Translocators']['Spawn Translocator']; }
-    else if (feature.get('label') != undefined && feature.get('label').length > 0) { tlCol = colorsRef['Translocators']['Named Translocator']; }
+    let opacity = 1;
+    let isOn = showSubLayerItems['Translocators']['Translocator'];
+    let tlCol = colorsRef['Translocators']['Translocator'];
+    if (feature.get('tag') == 'SPAWN')
+    {
+      tlCol = colorsRef['Translocators']['Spawn Translocator'];
+      isOn = showSubLayerItems['Translocators']['Spawn Translocator']
+    }
+    else if (feature.get('label') != undefined && feature.get('label').length > 0)
+    {
+      tlCol = colorsRef['Translocators']['Named Translocator'];
+      isOn = showSubLayerItems['Translocators']['Named Translocator']
+    }
+    if(!isOn) {
+      opacity=0;
+    }
     return [
       new ol.style.Style({
         stroke: new ol.style.Stroke({
-          color: tlCol.concat(0.5),
-          width: 2
+          color: tlCol.concat(opacity),
+          width: 2,
         })
       }),
       new ol.style.Style({
         image: new ol.style.Icon({
           color: tlCol,
-          opacity: 1,
+          opacity: opacity,
           src: icons['Translocators']
         }),
         geometry: function (feature) {
-          var coordinates = feature.getGeometry().getCoordinates();
+          let coordinates = feature.getGeometry().getCoordinates();
           return new ol.geom.MultiPoint(coordinates);
         }
       })
@@ -751,7 +820,7 @@ var vsTranslocators = new ol.layer.Vector({
   }
 });
 
-var vsWorld = new ol.layer.Tile({
+let vsWorld = new ol.layer.Tile({
   name: 'World',
   source: new ol.source.XYZ({
     interpolate: false,
@@ -779,7 +848,7 @@ const vsGenChunks = new ol.layer.Vector({
 });
 
 /* ######################### Controllers ######################### */
-var mousePos = new ol.control.MousePosition({
+let mousePos = new ol.control.MousePosition({
   coordinateFormat: function (coordinate) {
     return ol.coordinate.toStringXY([coordinate[0], -coordinate[1]], 0);
   },
@@ -789,14 +858,14 @@ var mousePos = new ol.control.MousePosition({
 });
 
 /* ######################### Map definition and functions ######################### */
-var view = new ol.View({
+let view = new ol.View({
   center: [0, 0],
   constrainResolution: true,
   zoom: zm,
   resolutions: [256, 128, 64, 32, 16, 8, 4, 2, 1, 0.5, 0.25, 0.125],
 });
 
-var map = new ol.Map({
+let map = new ol.Map({
   target: 'map',
   controls: [mousePos],
   layers: [
@@ -815,12 +884,12 @@ map.on("moveend", function () {
 });
 
 
-var selectedTL = undefined;
-var selectedTrader = undefined;
+let selectedTL = undefined;
+let selectedTrader = undefined;
 
 // Feed the inspector
 // The inspector itself should be a class/object with helper functions, would be much cleaner.
-var desc = ''
+let desc = ''
 map.on('pointermove', function (e) {
   if (selectedTL != undefined) {
     selectedTL.setStyle(undefined);
@@ -905,7 +974,7 @@ map.on('singleclick', function (e) {
     else if (l.get('name') == 'Traders') {
       let coords = f.getGeometry().flatCoordinates;
       let color = '#' + colorsRef['Traders'][f.get('wares')].map(i => i.toString(16).padStart(2, "0")).join("");
-      var elements = {
+      let elements = {
         'description1': {
           'type': 'p',
           'content': 'To add this trader to your in game map, copy paste these the lines below into the game chat.'
@@ -928,15 +997,15 @@ switcher.buildLegend(vsLandmarks);
 switcher.buildLegend(vsGenChunks);
 
 /* ######################### Start the popups and tools managers ######################### */
-poper = new PopupManager();
-tools = new Tools();
+let poper = new PopupManager();
+let tools = new Tools();
 tools.addTools();
-credits = new Credits("contributors");
+let credits = new Credits("contributors");
 document.getElementById("contribute").addEventListener("click", (e) => { poper.createPopup('contribute'); });
 
 /* ######################### Key bindings ######################### */
 window.onkeyup = function (kp) {
-  var actions = {
+  let actions = {
     /*  G  */ 71: function () { poper.createPopup('gps'); },
     /*  H  */ 72: function () { goToCoords('0,0'); },
     /*  L  */ 76: function () { poper.createPopup('landmarks'); },
