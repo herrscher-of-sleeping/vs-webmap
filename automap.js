@@ -69,7 +69,8 @@ let colorsRef = {
   'Translocators': {
     'Translocator': [192, 0, 192],
     'Named Translocator': [71, 45, 255],
-    'Spawn Translocator': [0, 192, 192]
+    'Spawn Translocator': [0, 192, 192],
+    'Teleporter': [229, 57, 53]
   },
   'Landmarks': {
     'Server': undefined, // This one uses a PNG, we don't want to color it
@@ -97,6 +98,7 @@ let showSubLayerItems = {
     "Translocator": true,
     "Named Translocator": true,
     "Spawn Translocator": true,
+    "Teleporter": true,
   },
   "Landmarks": {
     "Server": true,
@@ -789,6 +791,11 @@ let vsTranslocators = new ol.layer.Vector({
     {
       tlCol = colorsRef['Translocators']['Spawn Translocator'];
       isOn = showSubLayerItems['Translocators']['Spawn Translocator']
+    }
+    else if (feature.get('tag') == 'TP')
+    {
+      tlCol = colorsRef['Translocators']['Teleporter'];
+      isOn = showSubLayerItems['Translocators']['Teleporter']
     }
     else if (feature.get('label') != undefined && feature.get('label').length > 0)
     {
