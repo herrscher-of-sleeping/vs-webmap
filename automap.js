@@ -393,6 +393,10 @@ class PopupManager {
                     op.innerHTML = feature.get('label');
                     input.append(op);
                   });
+                  let options = Array.from(input.options);
+                  options.sort((a, b) => a.text.localeCompare(b.text));
+                  input.innerHTML = "";
+                  options.forEach(option => input.appendChild(option));
                 }
               });
               Array.from(input.children).sort((a, b) => a.textContent.toUpperCase() >= b.textContent.toUpperCase()).forEach((option) => input.appendChild(option));
