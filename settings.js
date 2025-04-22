@@ -3,5 +3,6 @@ var settings = {
     titleBarName: "My VS",
     titleBarCommunity: "My Community",
     siteUrl: "https://example.com",
-    lastUpdated : "Last updated on 2023-03-08_12-00-00."
+    updateText : "Last updated on ",
+    lastUpdated : "2025-04-22_12-00-00"
 }

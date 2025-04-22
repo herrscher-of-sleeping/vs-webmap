@@ -11,7 +11,7 @@ serverWebsite.href = settings.siteUrl;
 serverWebsite2.innerHTML = settings.titleBarCommunity;
 serverWebsite2.href = settings.siteUrl;
 let lastUpdated = document.getElementById("lastUpdated");
-lastUpdated.innerText = settings.lastUpdated;
+lastUpdated.innerText = settings.updateText + settings.lastUpdated;
 let titleName = document.getElementById("titleName");
 titleName.innerText = settings.titleBarName;
 
