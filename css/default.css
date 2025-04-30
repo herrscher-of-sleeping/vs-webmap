@@ -323,7 +323,7 @@ input, button {
     left: 0;
     margin: 0 auto;
     background-color: var(--titleBarBg);
-    width: 30em;
+    width: fit-content;
     font-size: 14pt;
     text-align: center;
     padding: 0;
@@ -337,21 +337,22 @@ input, button {
     display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
-    justify-content: space-around;
+    /* justify-content: space-around; */
     align-items: center;
 }
 
 #titleBar ul li {
     display: inline-block;
-    min-width: 6em;
+    min-width: fit-content;
     height: 40px;
     padding: 0;
-    margin: 0 1px;
+    margin: 0;
     vertical-align: middle;
     flex-grow: 1;
 }
 
 #titleBar ul li a, #titleBar ul li h1 {
+    min-width: 6em;
     font-size: 100%;
     display: inline-block;
     color: var(--titleBarItemText);
@@ -361,17 +362,19 @@ input, button {
     height: 32px;
     vertical-align: middle;
     padding-top: 8px;
+    margin-right: 8px;
     border: 1px solid var(--titleBarItemBorder);
-    margin: 0;
     border-color: #8c8273;
 }
 
 #titleBar ul li:first-child h1 {
+    margin-left: 0;
     border-bottom-left-radius: 8px;
     color: var(--titleBarItemTitle);
 }
 
 #titleBar ul li:last-child a {
+    margin-left: 0;
     border-bottom-right-radius: 8px;
 }
 
