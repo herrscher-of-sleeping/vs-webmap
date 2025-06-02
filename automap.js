@@ -76,13 +76,10 @@ let colorsRef = {
         'Clothing trader': [0, 128, 0],
         'Commodities trader': [128, 128, 128],
         'Agriculture trader': [200, 192, 128],
-        'Foods trader': [200, 192, 128],
         'Furniture trader': [255, 128, 0],
         'Luxuries trader': [0, 0, 255],
         'Survival goods trader': [255, 255, 0],
         'Treasure hunter trader': [160, 0, 160],
-        'Glass trader': [255, 192, 192],
-        'Pottery trader': [128, 92, 0],
         'unknown': [48, 48, 48]
     },
     'Translocators': {
@@ -104,13 +101,10 @@ let showSubLayerItems = {
         "Clothing trader": true,
         "Commodities trader": true,
         "Agriculture trader": true,
-        "Foods trader": true,
         "Furniture trader": true,
         "Luxuries trader": true,
         "Survival goods trader": true,
         "Treasure hunter trader": true,
-        "Glass trader": true,
-        "Pottery trader": true,
         "unknown": true,
     },
     "Translocators": {
