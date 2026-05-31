@@ -1,13 +1,24 @@
 // Get the data we need for the URL copy/paste handling
-var title = document.title;
+var title = document.title = settings.title;
 var adr = document.location.href.replace(/\?.*/, "");
 
 const args = new URLSearchParams(document.location.href.replace(/.*\?/, ''));
 
+let serverWebsite = document.getElementById("serverWebsite");
+let serverWebsite2 = document.getElementById("serverWebsite2");
+serverWebsite.innerHTML = settings.title;
+serverWebsite.href = settings.siteUrl;
+serverWebsite2.innerHTML = settings.titleBarCommunity;
+serverWebsite2.href = settings.siteUrl;
+let lastUpdated = document.getElementById("lastUpdated");
+lastUpdated.innerText = settings.lastUpdated;
+let titleName = document.getElementById("titleName");
+titleName.innerText = settings.titleBarName;
+
 var cx = 0;
 var cy = 0;
 var zm = 6;
-var dataFolder = 'data/test/';
+var dataFolder = 'data';
 
 if (args.has('x')) { cx = args.get('x') }
 if (args.has('y')) { cy = args.get('y') }
@@ -33,15 +44,15 @@ var icons = {
   'Landmarks': {
     'Base': 'icons/waypoints/home.svg',
     'Misc': 'icons/waypoints/star1.svg',
-    'Server': 'icons/aurafury/server.png'
+    'Server': 'icons/temporal_gear.png'
   },
-  'Explored Chunks': 'icons/default/square.svg'
+  'Explored Chunks': 'icons/default/square.png'
 }
 
 // Icons color references table by icon type
 var colorsRef = {
   'Traders': {
-    'Trader (Artisan)': [0, 240, 240],
+    'Artisan trader': [0, 240, 240],
     'Building materials trader': [255, 0, 0],
     'Clothing trader': [0, 128, 0],
     'Commodities trader': [128, 128, 128],
@@ -228,7 +239,7 @@ var popupsRef = {
         'label': 'Legend and Tools Style:',
         'focus': true,
         'source': [{ op: 'Classic Blue', val: 'classicblue.css' },
-        { op: 'Charcoal Gray', val: 'charcoalgray.css' }]
+          { op: 'Charcoal Gray', val: 'charcoalgray.css' }]
       },
       'input2': {
         'type': 'input',
@@ -287,13 +298,13 @@ class PopupManager {
       for (var el in ref) {
         var e = ref[el];
         switch (e['type']) {
-          // Paragraph //
+            // Paragraph //
           case 'p':
             var paragraph = document.createElement('P');
             paragraph.innerHTML = e['content'];
             popupBlock.append(paragraph);
             break;
-          // Input box //
+            // Input box //
           case 'input':
             if (e['label']) {
               var label = document.createElement('LABEL');
@@ -317,7 +328,7 @@ class PopupManager {
             popupBlock.append(input);
             if (e['focus']) { focus = e['id']; }
             break;
-          // Select box //
+            // Select box //
           case 'select':
             if (e['label']) {
               var label = document.createElement('LABEL');
@@ -362,10 +373,10 @@ class PopupManager {
             popupBlock.append(input);
             if (e['focus']) { focus = e['id']; }
             break;
-          // Web Object
+            // Web Object
           case 'extSource':
-            async function getFragment(u) { return await (await fetch(u)).text(); }
-            async function getFragmentWrapper(div, content) { div.innerHTML = await getFragment(content); }
+          async function getFragment(u) { return await (await fetch(u)).text(); }
+          async function getFragmentWrapper(div, content) { div.innerHTML = await getFragment(content); }
             let div = document.createElement('DIV');
             div.innerHTML = '<p>Loading... ⌛</p>';
             div.innerHTML = getFragmentWrapper(div, e['content']);
@@ -443,7 +454,9 @@ class Credits {
     this.toggler = this.el.querySelector(".right");
     this.togglerArrow = this.el.querySelector(".arrow");
     this.toggler.addEventListener("click", (e) => { this.toggle(); });
-    this.state = "visible";
+    this.text.style.display = "none";
+    this.togglerArrow.textContent = "▶";
+    this.state = "hidden";
   }
 
   toggle() {
@@ -562,12 +575,12 @@ class LayerSwitcher {
         symbol.versionString = i;
         symbol.addEventListener('load', function (e) {
           e.target.contentDocument.getElementById('icon').setAttribute('style', e.target.contentDocument.getElementById('icon').getAttribute('style').replace(/#ffffff/, 'rgb(' +
-            genChunksPalette[e.target.versionString][0] +
-            ',' +
-            genChunksPalette[e.target.versionString][1] +
-            ',' +
-            genChunksPalette[e.target.versionString][2] + ')'
-          )
+                  genChunksPalette[e.target.versionString][0] +
+                  ',' +
+                  genChunksPalette[e.target.versionString][1] +
+                  ',' +
+                  genChunksPalette[e.target.versionString][2] + ')'
+              )
           );
         });
         row.append(symbol);
@@ -601,12 +614,12 @@ class LayerSwitcher {
         if (symbol.data.endsWith('svg')) {
           symbol.addEventListener('load', function (e) {
             e.target.contentDocument.getElementById('icon').setAttribute('style', e.target.contentDocument.getElementById('icon').getAttribute('style').replace(/#ffffff/, 'rgb(' +
-              colorsRef[e.target.layer][e.target.traderType][0] +
-              ',' +
-              colorsRef[e.target.layer][e.target.traderType][1] +
-              ',' +
-              colorsRef[e.target.layer][e.target.traderType][2] + ')'
-            )
+                    colorsRef[e.target.layer][e.target.traderType][0] +
+                    ',' +
+                    colorsRef[e.target.layer][e.target.traderType][1] +
+                    ',' +
+                    colorsRef[e.target.layer][e.target.traderType][2] + ')'
+                )
             );
           });
         }
@@ -745,13 +758,10 @@ var vsTranslocators = new ol.layer.Vector({
 var vsWorld = new ol.layer.Tile({
   name: 'World',
   source: new ol.source.XYZ({
-    imageSmoothing: false,
+    interpolate: false,
     wrapx: false,
     tileGrid: vsWorldGrid, // defined in worldExtent.js
-    tileUrlFunction: function (tileCoord) {
-      return (dataFolder + '/rasters/' + String(tileCoord[0]) + '/' + String(tileCoord[1]) + '/' + String(tileCoord[2]) + '.png')
-      // return (dataFolder + '/world/' + String(tileCordOffset + tileCoord[1]) + "_" + String(tileCordOffset + tileCoord[2]) + '.png');
-    }
+    url: dataFolder + '/world/{z}/{x}_{y}.png',
   })
 })
 /*var vsGenChunks =  new ol.layer.Tile({ 
@@ -778,10 +788,9 @@ var mousePos = new ol.control.MousePosition({
 
 /* ######################### Map definition and functions ######################### */
 var view = new ol.View({
-  center: [cx, cy],
+  center: [0, 0],
   constrainResolution: true,
   zoom: zm,
-  maxZoom: 7,
   resolutions: [256, 128, 64, 32, 16, 8, 4, 2, 1, 0.5, 0.25, 0.125],
 });
 
@@ -940,3 +949,6 @@ window.onkeyup = function (kp) {
     actions[kp.keyCode]();
   }
 }
+
+switcher.toggleVis(vsTraders.get('name'))
+switcher.toggleVis(vsTranslocators.get('name'))
