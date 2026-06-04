@@ -18,7 +18,7 @@ titleName.innerText = settings.titleBarName;
 let cx = 0;
 let cy = 0;
 let zm = 6;
-let dataFolder = 'data';
+let dataFolder = settings.dataFolder;
 let visiableIcon = '<i class="fa-solid fa-eye"></i>';
 let invisiableIcon = '<i class="fa-solid fa-eye-slash"></i>';
 
@@ -956,7 +956,7 @@ let vsWorld = new ol.layer.Tile({
         interpolate: false,
         wrapx: false,
         tileGrid: vsWorldGrid, // defined in worldExtent.js
-        url: dataFolder + '/world/{z}/{x}_{y}.png',
+        url: dataFolder + '/world/{z}/{x}_{y}.' + settings.tileFormat,
     })
 })
 
