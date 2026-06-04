@@ -1177,3 +1177,36 @@ switcher.toggleVis(vsTranslocators.get('name'))
 switcher.toggleVis(vsGenChunks.get('name'));
 switcher.toggleLegendVis(vsLandmarks.get('name'))
 goToCoords(cx + ',' + cy);
+
+function displayRoute(featureList) {
+    if (vsTranslocators.getVisible()) {
+        switcher.toggleVis("Translocators");
+    }
+    let source = vsRoute.getSource();
+    source.clear();
+    let features = new ol.format.GeoJSON().readFeatures(featureList);
+    source.addFeatures(features);
+    vsRoute.setVisible(true);
+}
+
+window.addEventListener("message", (event) => {
+    switch(event.data.type) {
+        case "report_api_capabilities": {
+            parent.postMessage({
+                type: "map_has_api_capabilities"
+            }, "*");
+            break;
+        }
+        case "zoom_pan": {
+            view.animate({
+                center: [ event.data.args.x, event.data.args.y ],
+                zoom: event.data.args.zoom,
+                duration: 100
+            });
+            break;
+        }
+        case "display_route": {
+            displayRoute(event.data.args.route);
+        }
+    }
+});
