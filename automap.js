@@ -92,6 +92,11 @@ let colorsRef = {
         'Server': undefined, // This one uses a PNG, we don't want to color it
         'Base': [192, 192, 192],
         'Misc': [224, 224, 224]
+    },
+    'Route': {
+        'Translocator': [40, 255, 160],
+        'Teleportation': [40, 255, 160],
+        'Walk': [255, 255, 0],
     }
 }
 let showSubLayerItems = {
@@ -904,6 +909,47 @@ let vsTranslocators = new ol.layer.Vector({
     }
 });
 
+let vsRoute = new ol.layer.Vector({
+    name: 'Route',
+    minZoom: -1,
+    source: new ol.source.Vector(),
+    visible: false,
+    style: function (feature) {
+        if (feature.getProperties().segmentType === "walk") {
+            const walkCol = colorsRef['Route']['Walk'];
+            return new ol.style.Style({
+                stroke: new ol.style.Stroke({
+                    color: walkCol,
+                    width: 5,
+                    lineDash: [5, 10],
+                }),
+            })
+        }
+        let opacity = 1;
+        let tlCol = colorsRef['Route']['Translocator'];
+        let tpCol = colorsRef['Route']['Teleportation'];
+        return [
+            new ol.style.Style({
+                stroke: new ol.style.Stroke({
+                    color: tpCol,
+                    width: 5,
+                })
+            }),
+            new ol.style.Style({
+                image: new ol.style.Icon({
+                    color: tlCol,
+                    opacity: opacity,
+                    src: icons['Translocators']
+                }),
+                geometry: function (feature) {
+                    let coordinates = feature.getGeometry().getCoordinates();
+                    return new ol.geom.MultiPoint(coordinates);
+                }
+            })
+        ];
+    }
+});
+
 let vsWorld = new ol.layer.Tile({
     name: 'World',
     source: new ol.source.XYZ({
@@ -957,7 +1003,8 @@ let map = new ol.Map({
         vsGenChunks,
         vsTraders,
         vsTranslocators,
-        vsLandmarks
+        vsLandmarks,
+        vsRoute,
     ],
     view: view
 });
